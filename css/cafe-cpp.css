@@ -16,3 +16,10 @@
 .guide-works{display:flex;flex-wrap:wrap;gap:9px 10px;margin:0 0 22px;padding:0;list-style:none}
 .guide-works li{padding:8px 15px;border:1px solid #fffaf0c9;border-radius:20px;background:#fffaf0a8;box-shadow:0 2px 8px #4a2f1d12}
 .guide-form{margin-top:10px;gap:14px;text-decoration:none;background:#78503d;color:#fff5e9}
+/* A programme with a URL: the whole tag is a link, with the address shown small underneath. */
+.cpp-list li.cpp-linked{padding:0}
+.cpp-linked a{display:block;padding:12px 14px 12px 34px;color:inherit;text-decoration:none}
+.cpp-linked a small{display:block;margin-top:3px;font:calc(9px + 2pt) Arial,sans-serif;color:#567985;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.cpp-linked a:hover small,.cpp-linked a:focus-visible small{color:#9f5960}
+@media(max-width:759px){.cpp-linked a{padding:10px 10px 10px 28px}}
+.cpp-list li.cpp-linked{grid-column:span 2}.cpp-list li.cpp-linked:before{top:23px}.cpp-linked a small{overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
