@@ -183,3 +183,13 @@ dialog.portrait{width:min(92vw,calc((100svh - 146px)*.5625),520px);min-width:min
 }
 .track button:is([data-film="20"],[data-film="34"]) img{object-fit:contain;transform:none;background:var(--ink)}
 .albums .card[data-film="10"] img,.track button[data-film="10"] img{transform:none;object-position:center}
+
+.front{position:relative;transform:rotate(4deg);--cap:max(54px,5vw);--edge:1vw}
+.front .sheet{transform:none;transition:none;padding-bottom:var(--cap);transform-origin:88% 91%}
+.front .caption{position:absolute;inset:auto var(--edge) 0;height:var(--cap);min-height:0}
+.caption button{background:white}
+@media(max-width:760px){.front{--cap:max(66px,13vw);--edge:2vw}}
+@media(prefers-reduced-motion:no-preference){
+ .cover img{animation:drift 10s ease-in-out infinite alternate;transform-origin:center}
+ @keyframes drift{from{transform:scale(1)}to{transform:scale(1.035)}}
+}

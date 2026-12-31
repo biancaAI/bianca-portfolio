@@ -120,7 +120,7 @@ function play(title,link,id){
    frame.src='https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&playsinline=1&rel=0'
    host.hidden=false;host.append(frame)
   }else{
-   video.poster='assets/'+id+'.webp';video.hidden=false;video.muted=false;video.src='assets/'+id+'.mp4'
+   video.poster=artwork(id);video.hidden=false;video.muted=false;video.src='assets/'+id+'.mp4'
    video.play().catch(()=>{})
   }
  }
@@ -135,24 +135,36 @@ $('.cover').onclick=()=>preview(featured[current])
 $('.bar button').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 modal.onclose=()=>{clearPlayer();sync()}
+function artwork(id,small=false){
+ return 'assets/'+(small?'t':'')+(id===10?'valentine-164':id)+'.webp'
+}
+let flip
 function swap(n){
+ const direction=Math.sign(n-current)
  current=(n+featured.length)%featured.length
  const i=featured[current]
  $('.cover .pick')?.remove()
  $('.cover').insertAdjacentHTML('beforeend',badge(i))
  const cover=$('.cover'),photo=$('.cover img')
- const src='assets/'+i+'.webp'
+ const src=artwork(i)
  if(photo.getAttribute('src')!==src){
-  cover.style.backgroundImage='url("assets/t'+i+'.webp")'
+  cover.style.backgroundImage='url("'+artwork(i,true)+'")'
   photo.style.opacity='0'
   photo.onload=()=>{if(photo.getAttribute('src')===src)photo.style.opacity='1'}
   photo.src=src
  }
- $('.middle img').src='assets/t'+featured[(current+1)%featured.length]+'.webp'
- $('.back img').src='assets/t'+featured[(current+2)%featured.length]+'.webp'
+ $('.middle img').src=artwork(featured[(current+1)%featured.length],true)
+ $('.back img').src=artwork(featured[(current+2)%featured.length],true)
  $('.caption strong').textContent=movies[i][0]
  $('.cover').setAttribute('aria-label',(picks.has(i)?'おすすめ、':'')+movies[i][0]+'を再生')
  $('.caption small').textContent=pad(current+1)+' / '+pad(featured.length)
+ if(direction&&!motion.matches){
+  flip?.cancel()
+  flip=$('.sheet').animate([
+   {transform:`translate(${direction*5}%,-2%) rotate(${direction*4}deg)`},
+   {transform:'translate(0,0) rotate(0deg)'}
+  ],{duration:235,easing:'cubic-bezier(.18,.82,.25,1)'})
+ }
 }
 swap(0)
 all('.caption button').forEach((b,i)=>b.onclick=()=>swap(current+(i?1:-1)))
@@ -173,7 +185,7 @@ stage.addEventListener('touchend',e=>{
 },{passive:false})
 const icon='<svg><use href="#play"/></svg>'
 const tape=featured
-$('.track').innerHTML=[0,1].map(k=>'<div '+(k?'aria-hidden="true"':'')+'>'+tape.map(i=>`<button data-film="${i}" tabindex="${-k}" aria-label="${movies[i][0]}"><img src="assets/t${i}.webp" alt="">${icon}</button>`).join('')+'</div>').join('')
+$('.track').innerHTML=[0,1].map(k=>'<div '+(k?'aria-hidden="true"':'')+'>'+tape.map(i=>`<button data-film="${i}" tabindex="${-k}" aria-label="${movies[i][0]}"><img src="${artwork(i,true)}" alt="">${icon}</button>`).join('')+'</div>').join('')
 function pause(state){
  $('.track').classList.toggle('paused',state)
  $('#pause').textContent=state?'▶':'Ⅱ'
@@ -181,7 +193,7 @@ function pause(state){
 }
 pause(motion.matches)
 $('#pause').onclick=()=>pause(!$('.track').classList.contains('paused'))
-function card(i){let [title,type]=movies[i];return `<button class="card" data-film="${i}"><div><img loading="lazy" src="assets/${i===20||i===34?'':'t'}${i}.webp" alt="">${icon}${badge(i)}</div><small>${type}</small>${title}</button>`}
+function card(i){let [title,type]=movies[i];return `<button class="card" data-film="${i}"><div><img loading="lazy" src="${artwork(i,i!==20&&i!==34)}" alt="">${icon}${badge(i)}</div><small>${type}</small>${title}</button>`}
 const toggle=$('#pick-toggle')
 function showWorks(onlyPicks){
  const list=onlyPicks?selected.filter(i=>picks.has(i)):selected
