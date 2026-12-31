@@ -140,20 +140,37 @@ function swap(n){
  const i=featured[current]
  $('.cover .pick')?.remove()
  $('.cover').insertAdjacentHTML('beforeend',badge(i))
- $('.cover').classList.toggle('wide',i>=20)
- $('.cover img').src='assets/'+i+'.webp'
+ const cover=$('.cover'),photo=$('.cover img')
+ const src='assets/'+i+'.webp'
+ if(photo.getAttribute('src')!==src){
+  cover.style.backgroundImage='url("assets/t'+i+'.webp")'
+  photo.style.opacity='0'
+  photo.onload=()=>{if(photo.getAttribute('src')===src)photo.style.opacity='1'}
+  photo.src=src
+ }
  $('.middle img').src='assets/t'+featured[(current+1)%featured.length]+'.webp'
  $('.back img').src='assets/t'+featured[(current+2)%featured.length]+'.webp'
  $('.caption strong').textContent=movies[i][0]
  $('.cover').setAttribute('aria-label',(picks.has(i)?'おすすめ、':'')+movies[i][0]+'を再生')
  $('.caption small').textContent=pad(current+1)+' / '+pad(featured.length)
- if(!motion.matches)$('.front').animate([{transform:'translate(8%,1%) rotate(9deg)',opacity:.25}, {transform:'rotate(4deg)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'})
 }
 swap(0)
 all('.caption button').forEach((b,i)=>b.onclick=()=>swap(current+(i?1:-1)))
-let x
-$('.stage').ontouchstart=e=>x=e.touches[0].clientX
-$('.stage').ontouchend=e=>{let d=x-e.changedTouches[0].clientX;if(Math.abs(d)>50){e.preventDefault();swap(current+Math.sign(d))}}
+let swipe
+const stage=$('.stage')
+stage.addEventListener('touchstart',e=>{
+ swipe=e.touches.length===1 && e.target.closest('.cover') ? e.touches[0] : null
+},{passive:true})
+stage.addEventListener('touchcancel',()=>{swipe=null})
+stage.addEventListener('touchend',e=>{
+ if(!swipe)return
+ const end=e.changedTouches[0],dx=swipe.clientX-end.clientX,dy=swipe.clientY-end.clientY
+ swipe=null
+ if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){
+  if(e.cancelable)e.preventDefault()
+  swap(current+Math.sign(dx))
+ }
+},{passive:false})
 const icon='<svg><use href="#play"/></svg>'
 const tape=featured
 $('.track').innerHTML=[0,1].map(k=>'<div '+(k?'aria-hidden="true"':'')+'>'+tape.map(i=>`<button data-film="${i}" tabindex="${-k}" aria-label="${movies[i][0]}"><img src="assets/t${i}.webp" alt="">${icon}</button>`).join('')+'</div>').join('')
